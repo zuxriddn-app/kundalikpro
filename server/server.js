@@ -1,10 +1,17 @@
-const http = require("http");
-const app = require("./app");
+import dotenv from "dotenv";
 
-const server = http.createServer(app);
+dotenv.config();
 
-const PORT = process.env.PORT || 5000;
+import app from "./app.js";
 
-server.listen(PORT, () => {
-    console.log(`Server running on ${PORT}`);
+const PORT=process.env.PORT;
+
+app.listen(PORT,()=>{
+
+console.log(
+
+`Server running on ${PORT}`
+
+);
+
 });

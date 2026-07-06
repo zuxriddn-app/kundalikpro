@@ -1,0 +1,28 @@
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+background:#F3F4F6;
+}
+
+body.theme-morning{
+background:linear-gradient(135deg,#F0FDF4 0%,#E0F2FE 48%,#FFF7ED 100%);
+}
+
+body.theme-evening{
+background:linear-gradient(135deg,#0F172A 0%,#1E293B 48%,#14532D 100%);
+}
+
+body.theme-evening .layout,
+body.theme-evening .main,
+body.theme-evening .content,
+body.theme-evening .dashboard-page,
+body.theme-evening .students-page,
+body.theme-evening .classes-page,
+body.theme-evening .schedule-page,
+body.theme-evening .settings-page,
+body.theme-evening .profile-page{
+background:transparent !important;
+}

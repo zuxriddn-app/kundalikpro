@@ -15,8 +15,7 @@
         <label>Til</label>
         <select v-model="form.language">
           <option value="O'zbek">O'zbek</option>
-          <option value="Русский">Русский</option>
-          <option value="English">English</option>
+          
         </select>
       </div>
 
@@ -40,6 +39,9 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useSettingsStore } from "../../stores/settings";
+import { useI18n } from "vue-i18n";
+
+const { locale } = useI18n();
 
 const store = useSettingsStore();
 

@@ -35,6 +35,28 @@ export const useSettingsStore = defineStore("settings", {
   }),
 
   actions: {
+    load() {
+
+  const data = JSON.parse(
+    localStorage.getItem("settings")
+  );
+
+  if(data){
+
+    this.settings = data;
+
+    if(data.theme === "evening"){
+      document.body.classList.add("dark");
+    }else{
+      document.body.classList.remove("dark");
+    }
+
+    document.documentElement.lang =
+      data.language;
+
+  }
+
+},
 
     update(data) {
 
@@ -50,14 +72,25 @@ export const useSettingsStore = defineStore("settings", {
 
     },
 
-    save() {
+   save() {
 
-      localStorage.setItem(
-        "settings",
-        JSON.stringify(this.settings)
-      );
+  localStorage.setItem(
+    "settings",
+    JSON.stringify(this.settings)
+  );
 
-    },
+  // Dark Mode
+  if (this.settings.theme === "evening") {
+    document.body.classList.add("dark");
+  } else {
+    document.body.classList.remove("dark");
+  }
+
+  // Til
+  document.documentElement.lang =
+    this.settings.language;
+
+},
 
     reset() {
 

@@ -1,0 +1,38 @@
+export default {
+  dashboard: "Dashboard",
+  students: "Students",
+  teachers: "Teachers",
+  classes: "Classes",
+  subjects: "Subjects",
+  attendance: "Attendance",
+  grades: "Grades",
+  homework: "Homework",
+  reports: "Reports",
+  settings: "Settings",
+  profile: "Profile",
+  logout: "Logout",
+
+  save: "Save",
+  cancel: "Cancel",
+  search: "Search",
+  addStudent: "Add Student",
+  edit: "Edit",
+  delete: "Delete",
+
+  welcome: "Welcome",
+  school: "School",
+  teacher: "Teacher",
+  student: "Student",
+
+  morning: "Light Theme",
+  evening: "Dark Theme",
+
+  language: "Language",
+  systemSettings: "System Settings",
+  adminPanel: "Administrator Panel",
+search: "Search...",
+schedule: "Schedule",
+teacherPanel: "Teacher Panel",
+journal: "Journal",
+schedule: "Schedule",
+}

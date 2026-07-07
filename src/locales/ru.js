@@ -1,0 +1,38 @@
+export default {
+  dashboard: "Главная",
+  students: "Ученики",
+  teachers: "Учителя",
+  classes: "Классы",
+  subjects: "Предметы",
+  attendance: "Посещаемость",
+  grades: "Оценки",
+  homework: "Домашнее задание",
+  reports: "Отчёты",
+  settings: "Настройки",
+  profile: "Профиль",
+  logout: "Выход",
+
+  save: "Сохранить",
+  cancel: "Отмена",
+  search: "Поиск",
+  addStudent: "Добавить ученика",
+  edit: "Изменить",
+  delete: "Удалить",
+
+  welcome: "Добро пожаловать",
+  school: "Школа",
+  teacher: "Учитель",
+  student: "Ученик",
+
+  morning: "Светлая тема",
+  evening: "Тёмная тема",
+
+  language: "Язык",
+  systemSettings: "Системные настройки",
+  adminPanel: "Панель администратора",
+search: "Поиск...",
+schedule: "Расписание",
+teacherPanel: "Панель учителя",
+journal: "Журнал",
+schedule: "Расписание",
+}

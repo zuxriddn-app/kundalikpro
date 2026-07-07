@@ -41,7 +41,7 @@
           v-if="!collapse"
           class="title"
         >
-          {{ item.title }}
+          {{ $t(item.title) }}
         </span>
 
       </RouterLink>

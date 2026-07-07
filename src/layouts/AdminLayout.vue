@@ -91,15 +91,13 @@
 
         <div class="left">
 
-          <h2>Administrator Paneli</h2>
+         <h2>{{ t("adminPanel") }}</h2>
 
         </div>
 
         <div class="right">
 
-          <input
-            placeholder="Qidirish..."
-          />
+         <input :placeholder="t('search')" />
 
           <button class="bell">
             🔔
@@ -128,11 +126,12 @@
 </template>
 
 <script setup>
-
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 
 const collapsed = ref(false);
 
+const { t } = useI18n();
 </script>
 
 <style scoped>

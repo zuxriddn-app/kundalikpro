@@ -1,6 +1,4 @@
 <template>
-
-<div class="profile-page">
      <ProfileCard />
 
     <ProfileForm />
@@ -8,109 +6,14 @@
     <PasswordModal
       v-model="showPasswordModal"
     />
-
-  <div class="profile-card">
-
-    <div class="profile-header">
-
-      <div class="avatar">
-
-        👤
-
-      </div>
-
-      <div>
-
-        <h2>{{ profile.fullName }}</h2>
-
-        <p>{{ profile.role }}</p>
-
-      </div>
-
-    </div>
-
-    <div class="profile-form">
-
-      <div class="field">
-
-        <label>To'liq ism</label>
-
-        <input
-          v-model="profile.fullName"
-          type="text"
-        />
-
-      </div>
-
-      <div class="field">
-
-        <label>Email</label>
-
-        <input
-          v-model="profile.email"
-          type="email"
-        />
-
-      </div>
-
-      <div class="field">
-
-        <label>Telefon</label>
-
-        <input
-          v-model="profile.phone"
-          type="text"
-        />
-
-      </div>
-
-      <div class="field">
-
-        <label>Lavozim</label>
-
-        <input
-          v-model="profile.role"
-          type="text"
-        />
-
-      </div>
-
-    </div>
-
-    <div class="buttons">
-
-      <button
-        class="save"
-        @click="saveProfile"
-      >
-
-        💾 Saqlash
-
-      </button>
-
-      <button
-        class="password"
-        @click="changePassword"
-      >
-
-        🔑 Parolni o'zgartirish
-
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-
 </template>
 
 <script setup>
 
 import { ref } from "vue";
 import ProfileCard from "../../components/profile/ProfileCard.vue";
-import ProfileForm from "../../components/profile/ProfileForm.vue";
-import PasswordModal from "../../components/profile/PasswordModal.vue";
+import ProfileForm from "../../components/profile/ProfileForm.vue"
+import PasswordModal from "../../components/profile/PasswordModal.vue"
 
 const profile = ref({
 

@@ -90,8 +90,6 @@ type="text"
 <select v-model="form.language">
 
 <option>O'zbek</option>
-<option>Русский</option>
-<option>English</option>
 
 </select>
 

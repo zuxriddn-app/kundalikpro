@@ -48,15 +48,13 @@
 
   </div>
 </template>
-
 <script setup>
-
 import { computed } from "vue";
-import { useStudentStore } from "../../stores/student";
+import { useGradesStore } from "../../stores/grades";
 
-const store = useStudentStore();
+const gradeStore = useGradesStore();
 
-const grades = computed(() => store.grades);
+const grades = computed(() => gradeStore.grades);
 
 function gradeClass(grade){
 
@@ -69,7 +67,6 @@ function gradeClass(grade){
   return "bad";
 
 }
-
 </script>
 
 <style scoped>

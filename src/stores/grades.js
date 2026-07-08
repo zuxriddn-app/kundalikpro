@@ -3,54 +3,17 @@ import { defineStore } from "pinia";
 export const useGradesStore = defineStore("grades", {
 
   state: () => ({
-
-    grades: [
-
-      {
-        id: 1,
-        student: "Ali Karimov",
-        class: "5-A",
-        subject: "Matematika",
-        grade: 5,
-        date: "2026-09-12",
-        teacher: "Jasur Qodirov"
-      },
-
-      {
-        id: 2,
-        student: "Valiyeva Dilnoza",
-        class: "5-A",
-        subject: "Ingliz tili",
-        grade: 4,
-        date: "2026-09-12",
-        teacher: "Madina Xasanova"
-      },
-
-      {
-        id: 3,
-        student: "Bekzod Ismoilov",
-        class: "6-B",
-        subject: "Fizika",
-        grade: 5,
-        date: "2026-09-13",
-        teacher: "Aziz Tursunov"
-      },
-
-      {
-        id: 4,
-        student: "Aziza Rahimova",
-        class: "7-A",
-        subject: "Ona tili",
-        grade: 3,
-        date: "2026-09-13",
-        teacher: "Nigora Aliyeva"
-      }
-
-    ]
-
+    grades: JSON.parse(localStorage.getItem("studentGrades")) || []
   }),
 
   actions: {
+
+    saveLocal() {
+      localStorage.setItem(
+        "studentGrades",
+        JSON.stringify(this.grades)
+      );
+    },
 
     add(data) {
 
@@ -58,19 +21,21 @@ export const useGradesStore = defineStore("grades", {
 
       this.grades.unshift(data);
 
+      this.saveLocal();
+
     },
 
     update(data) {
 
       const index = this.grades.findIndex(
-
         item => item.id === data.id
-
       );
 
       if (index !== -1) {
 
         this.grades[index] = data;
+
+        this.saveLocal();
 
       }
 
@@ -79,10 +44,10 @@ export const useGradesStore = defineStore("grades", {
     remove(id) {
 
       this.grades = this.grades.filter(
-
         item => item.id !== id
-
       );
+
+      this.saveLocal();
 
     }
 

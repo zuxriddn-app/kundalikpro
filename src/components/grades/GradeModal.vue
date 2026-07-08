@@ -88,16 +88,13 @@
 
               </div>
 
-              <div class="field">
-
-                <label>O'qituvchi</label>
-
-                <input
-                  v-model="form.teacher"
-                  placeholder="O'qituvchi"
-                />
-
-              </div>
+          <div class="field">
+  <label>O'qituvchi</label>
+  <input
+    :value="auth.user.name"
+    disabled
+  />
+</div>
 
             </div>
 
@@ -133,6 +130,9 @@
 
 import { ref, watch } from "vue";
 import { useGradesStore } from "../../stores/grades";
+import { useAuthStore } from "../../stores/auth";
+
+const auth = useAuthStore();
 
 const props = defineProps({
 
@@ -198,39 +198,52 @@ emit("update:modelValue",false);
 
 }
 
-function save(){
+function save() {
 
-if(
+  if (
+    !form.value.student ||
+    !form.value.class ||
+    !form.value.subject ||
+    !form.value.date ||
+    !form.value.teacher
+  ) {
+    alert("Barcha maydonlarni to'ldiring.");
+    return;
+  }
+form.value.teacher = auth.user.name;
+  if (form.value.id) {
 
-!form.value.student ||
+    store.update({ ...form.value });
 
-!form.value.class ||
+  } else {
 
-!form.value.subject ||
+    store.add({ ...form.value });
 
-!form.value.date ||
+  }
 
-!form.value.teacher
+  // Student uchun ham saqlash
+  let studentGrades =
+    JSON.parse(localStorage.getItem("studentGrades")) || [];
 
-){
+  const gradeData = {
+    id: Date.now(),
+    student: form.value.student,
+    subject: form.value.subject,
+    grade: form.value.grade,
+    teacher: form.value.teacher,
+    date: form.value.date
+  };
 
-alert("Barcha maydonlarni to'ldiring.");
+  studentGrades.push(gradeData);
 
-return;
+  localStorage.setItem(
+    "studentGrades",
+    JSON.stringify(studentGrades)
+  );
 
-}
+  alert("Baho saqlandi.");
 
-if(form.value.id){
-
-store.update({...form.value});
-
-}else{
-
-store.add({...form.value});
-
-}
-
-close();
+  close();
 
 }
 

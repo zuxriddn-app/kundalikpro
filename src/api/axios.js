@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: "https://6a2f8b22c9776ca6c0c5d4d9.mockapi.io",
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",

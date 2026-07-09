@@ -11,7 +11,7 @@
     <StudentToolbar
     v-model:search="search"
     @add="openCreate"
-    @refresh="location.reload()"
+    @refresh="refresh"
     @export="exportStudents"
     @filter="filterClass"
 />
@@ -38,6 +38,7 @@
 <script setup>
 import { ref, computed } from "vue";
 import { useStudentsStore } from "../../stores/students";
+import { downloadCsv } from "../../utils/exportCsv";
 
 import StudentStats from "../../components/students/StudentStats.vue";
 import StudentToolbar from "../../components/students/StudentToolbar.vue";
@@ -50,6 +51,7 @@ import Pagination from "../../components/ui/Pagination.vue";
 const store = useStudentsStore();
 
 const search = ref("");
+const selectedClass = ref("");
 
 const page = ref(1);
 const pageSize = ref(10);
@@ -61,13 +63,18 @@ const selectedStudent = ref(null);
 
 const filteredStudents = computed(() => {
 
-  return store.students.filter(student =>
+  return store.students.filter(student => {
+    const searchMatch =
+      student.fullname
+        .toLowerCase()
+        .includes(search.value.toLowerCase());
 
-    student.fullname
-      .toLowerCase()
-      .includes(search.value.toLowerCase())
+    const classMatch =
+      !selectedClass.value ||
+      student.class === selectedClass.value;
 
-  );
+    return searchMatch && classMatch;
+  });
 
 });
 
@@ -118,6 +125,26 @@ function openView(student){
 
   alert(student.fullname);
 
+}
+
+function refresh() {
+  store.fetch();
+}
+
+function filterClass(value) {
+  selectedClass.value = value;
+  page.value = 1;
+}
+
+function exportStudents() {
+  downloadCsv("students.csv", filteredStudents.value, [
+    { key: "fullname", label: "F.I.O" },
+    { key: "class", label: "Sinf" },
+    { key: "accessCode", label: "Kirish kodi" },
+    { key: "gender", label: "Jinsi" },
+    { key: "phone", label: "Telefon" },
+    { key: "teacherId", label: "O'qituvchi ID" },
+  ]);
 }
 </script>
 

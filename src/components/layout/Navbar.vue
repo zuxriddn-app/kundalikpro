@@ -29,16 +29,24 @@
         💬
       </button>
 
+      <button
+        class="icon"
+        title="Yangilash"
+        @click="refresh"
+      >
+        ↻
+      </button>
+
       <div class="profile">
 
         <img
-          src="https://ui-avatars.com/api/?name=Admin&background=16A34A&color=fff"
+          :src="avatarUrl"
           alt="avatar"
         />
 
         <div>
 
-          <h4>Administrator</h4>
+          <h4>{{ user?.name || "Foydalanuvchi" }}</h4>
 
           <small>Online</small>
 
@@ -46,16 +54,41 @@
 
       </div>
 
+      <button
+        class="logout"
+        @click="logout"
+      >
+        Chiqish
+      </button>
+
     </div>
 
   </header>
 </template>
 
 <script setup>
+import { computed } from "vue";
+import { useAuthStore } from "../../stores/auth";
+import { refreshAppData } from "../../utils/refreshData";
 
 defineEmits([
   "toggle-sidebar"
 ]);
+
+const auth = useAuthStore();
+const user = computed(() => auth.user);
+const avatarUrl = computed(() => {
+  const name = encodeURIComponent(user.value?.name || "User");
+  return `https://ui-avatars.com/api/?name=${name}&background=16A34A&color=fff`;
+});
+
+function logout() {
+  auth.logout();
+}
+
+function refresh() {
+  refreshAppData();
+}
 
 </script>
 
@@ -223,6 +256,17 @@ margin:0;
 
 color:#6B7280;
 
+}
+
+.logout{
+height:42px;
+border:none;
+border-radius:10px;
+background:#EF4444;
+color:white;
+padding:0 14px;
+font-weight:700;
+cursor:pointer;
 }
 
 @media(max-width:900px){

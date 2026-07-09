@@ -3,10 +3,15 @@
 </template>
 
 <script setup>
-import { watchEffect } from "vue";
+import { onMounted, watchEffect } from "vue";
 import { useSettingsStore } from "./stores/settings";
+import { refreshAppData } from "./utils/refreshData";
 
 const settingsStore = useSettingsStore();
+
+onMounted(() => {
+  refreshAppData();
+});
 
 watchEffect(() => {
   document.body.classList.toggle(

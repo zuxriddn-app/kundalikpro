@@ -45,6 +45,7 @@
 
 import { ref, computed } from "vue";
 import { useReportsStore } from "../../stores/reports";
+import { downloadCsv } from "../../utils/exportCsv";
 
 import ReportStats from "../../components/reports/ReportStats.vue";
 import ReportToolbar from "../../components/reports/ReportToolbar.vue";
@@ -134,19 +135,25 @@ page.value=1;
 
 function refresh(){
 
-location.reload();
+page.value=1;
 
 }
 
 function exportPdf(){
 
-alert("PDF eksport keyingi bosqichda qo'shiladi.");
+window.print();
 
 }
 
 function exportExcel(){
 
-alert("Excel eksport keyingi bosqichda qo'shiladi.");
+downloadCsv("reports.csv", filteredReports.value, [
+  { key: "title", label: "Hisobot" },
+  { key: "type", label: "Turi" },
+  { key: "class", label: "Sinf" },
+  { key: "date", label: "Sana" },
+  { key: "status", label: "Holat" },
+]);
 
 }
 
@@ -192,7 +199,13 @@ alert(report.title);
 
 function downloadReport(report){
 
-alert(report.title+" yuklab olinmoqda...");
+downloadCsv(`${report.title}.csv`, [report], [
+  { key: "title", label: "Hisobot" },
+  { key: "type", label: "Turi" },
+  { key: "class", label: "Sinf" },
+  { key: "date", label: "Sana" },
+  { key: "status", label: "Holat" },
+]);
 
 }
 

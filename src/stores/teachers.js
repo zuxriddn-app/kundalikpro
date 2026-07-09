@@ -1,4 +1,10 @@
 import { defineStore } from "pinia";
+import {
+  getTeachers,
+  createTeacher,
+  updateTeacher,
+  deleteTeacher
+} from "../api/teachers.api";
 
 const defaultTeachers = [
   {
@@ -43,87 +49,94 @@ const defaultTeachers = [
   }
 ];
 
-function loadTeachers(){
-  const saved = JSON.parse(localStorage.getItem("teachers")) || defaultTeachers;
-
-  return saved.map(item => ({
+function normalizeTeacher(item) {
+  return {
     ...item,
+    id: Number(item.id) || item.id,
     accessCode: item.accessCode || `T-${item.id}`,
-  }));
+  };
+}
+
+function loadTeachers() {
+  const saved = JSON.parse(localStorage.getItem("teachers")) || defaultTeachers;
+  return saved.map(normalizeTeacher);
 }
 
 export const useTeachersStore = defineStore("teachers", {
-
   state: () => ({
-
     teachers: loadTeachers()
-
   }),
 
   getters: {
-
-    totalTeachers: (state) => state.teachers.length,
-
-    activeTeachers: (state) =>
-      state.teachers.filter(
-        teacher => teacher.status === "Faol"
-      ).length
-
+    totalTeachers: state => state.teachers.length,
+    activeTeachers: state =>
+      state.teachers.filter(teacher => teacher.status === "Faol").length
   },
 
   actions: {
-
     save() {
-      localStorage.setItem(
-        "teachers",
-        JSON.stringify(this.teachers)
-      );
+      localStorage.setItem("teachers", JSON.stringify(this.teachers));
     },
 
-    add(data) {
+    async fetch() {
+      try {
+        const response = await getTeachers();
+        this.teachers = response.data.map(normalizeTeacher);
+        this.save();
+      } catch (error) {
+        console.error("O'qituvchilarni yuklashda xatolik:", error);
+      }
+    },
 
-      data.id = Date.now();
-      data.accessCode = data.accessCode || `T-${data.id}`;
+    async add(data) {
+      const payload = normalizeTeacher({
+        ...data,
+        id: data.id || Date.now(),
+      });
 
-      this.teachers.unshift(data);
+      this.teachers.unshift(payload);
       this.save();
 
+      try {
+        const response = await createTeacher(payload);
+        this.teachers = this.teachers.map(item =>
+          item.id === payload.id ? normalizeTeacher(response.data) : item
+        );
+        this.save();
+      } catch (error) {
+        console.error("O'qituvchini saqlashda xatolik:", error);
+      }
     },
 
-    update(data) {
-
-      const index = this.teachers.findIndex(
-
-        teacher => teacher.id === data.id
-
-      );
+    async update(data) {
+      const index = this.teachers.findIndex(teacher => teacher.id === data.id);
 
       if (index !== -1) {
-
-        this.teachers[index] = {
-
+        this.teachers[index] = normalizeTeacher({
           ...this.teachers[index],
-
           ...data
-
-        };
+        });
         this.save();
 
+        try {
+          const response = await updateTeacher(data.id, this.teachers[index]);
+          this.teachers[index] = normalizeTeacher(response.data);
+          this.save();
+        } catch (error) {
+          console.error("O'qituvchini yangilashda xatolik:", error);
+        }
       }
-
     },
 
-    remove(id) {
-
-      this.teachers = this.teachers.filter(
-
-        teacher => teacher.id !== id
-
-      );
+    async remove(id) {
+      this.teachers = this.teachers.filter(teacher => teacher.id !== id);
       this.save();
 
+      try {
+        await deleteTeacher(id);
+      } catch (error) {
+        console.error("O'qituvchini o'chirishda xatolik:", error);
+      }
     }
-
   }
-
 });

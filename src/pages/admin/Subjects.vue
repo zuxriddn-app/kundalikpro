@@ -43,6 +43,7 @@
 
 import { ref, computed } from "vue";
 import { useSubjectsStore } from "../../stores/subjects";
+import { downloadCsv } from "../../utils/exportCsv";
 
 import SubjectStats from "../../components/subjects/SubjectStats.vue";
 import SubjectToolbar from "../../components/subjects/SubjectToolbar.vue";
@@ -103,13 +104,22 @@ function filterTeacher(value) {
 
 function refresh() {
 
-  location.reload();
+  store.fetch();
 
 }
 
 function exportSubjects() {
 
-  alert("Excel eksport keyingi bosqichda qo'shiladi.");
+  downloadCsv("subjects.csv", filteredSubjects.value.map(item => ({
+    ...item,
+    classes: item.classes.join(", "),
+  })), [
+    { key: "name", label: "Fan" },
+    { key: "teacher", label: "O'qituvchi" },
+    { key: "classes", label: "Sinflar" },
+    { key: "hours", label: "Haftalik soat" },
+    { key: "status", label: "Holat" },
+  ]);
 
 }
 

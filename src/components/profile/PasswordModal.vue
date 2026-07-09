@@ -196,13 +196,21 @@ return;
 
 }
 
-store.changePassword(
+const changed = store.changePassword(
 
 oldPassword.value,
 
 newPassword.value
 
 );
+
+if(!changed){
+
+alert("Eski parol noto'g'ri.");
+
+return;
+
+}
 
 alert("Parol muvaffaqiyatli o'zgartirildi.");
 

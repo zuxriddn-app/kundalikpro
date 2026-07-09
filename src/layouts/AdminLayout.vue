@@ -110,6 +110,13 @@
             👤
           </RouterLink>
 
+          <button
+            class="logout"
+            @click="logout"
+          >
+            Chiqish
+          </button>
+
         </div>
 
       </header>
@@ -128,10 +135,16 @@
 <script setup>
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useAuthStore } from "../stores/auth";
 
 const collapsed = ref(false);
+const auth = useAuthStore();
 
 const { t } = useI18n();
+
+function logout() {
+  auth.logout();
+}
 </script>
 
 <style scoped>
@@ -244,6 +257,17 @@ cursor:pointer;
 .profile{
 text-decoration:none;
 font-size:28px;
+}
+
+.logout{
+border:none;
+background:#EF4444;
+color:white;
+height:40px;
+padding:0 14px;
+border-radius:10px;
+cursor:pointer;
+font-weight:700;
 }
 
 main{

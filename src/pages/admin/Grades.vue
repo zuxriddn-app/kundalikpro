@@ -41,6 +41,7 @@
 
 import { ref, computed } from "vue";
 import { useGradesStore } from "../../stores/grades";
+import { downloadCsv } from "../../utils/exportCsv";
 
 import GradeStats from "../../components/grades/GradeStats.vue";
 import GradeToolbar from "../../components/grades/GradeToolbar.vue";
@@ -67,7 +68,7 @@ const filteredGrades = computed(() => {
   return store.grades.filter(item => {
 
     const searchMatch =
-      item.student
+      (item.student || "")
         .toLowerCase()
         .includes(search.value.toLowerCase());
 
@@ -100,13 +101,20 @@ function filterClass(value) {
 
 function refresh() {
 
-  location.reload();
+  store.fetch();
 
 }
 
 function exportGrades() {
 
-  alert("Excel eksport keyingi bosqichda qo'shiladi.");
+  downloadCsv("grades.csv", filteredGrades.value, [
+    { key: "student", label: "O'quvchi" },
+    { key: "class", label: "Sinf" },
+    { key: "subject", label: "Fan" },
+    { key: "grade", label: "Baho" },
+    { key: "teacher", label: "O'qituvchi" },
+    { key: "date", label: "Sana" },
+  ]);
 
 }
 

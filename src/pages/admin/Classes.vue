@@ -41,6 +41,7 @@
 
 import { ref, computed } from "vue";
 import { useClassesStore } from "../../stores/classes";
+import { downloadCsv } from "../../utils/exportCsv";
 
 import ClassStats from "../../components/classes/ClassStats.vue";
 import ClassToolbar from "../../components/classes/ClassToolbar.vue";
@@ -98,13 +99,20 @@ function filterGrade(value){
 
 function refresh() {
 
-  location.reload();
+  store.fetch();
 
 }
 
 function exportClasses() {
 
-  alert("Excel eksport keyingi bosqichda qo'shiladi.");
+  downloadCsv("classes.csv", filteredClasses.value, [
+    { key: "name", label: "Sinf" },
+    { key: "teacher", label: "Rahbar" },
+    { key: "students", label: "O'quvchilar" },
+    { key: "room", label: "Xona" },
+    { key: "shift", label: "Smena" },
+    { key: "status", label: "Holat" },
+  ]);
 
 }
 

@@ -26,3 +26,47 @@ body.theme-evening .settings-page,
 body.theme-evening .profile-page{
 background:transparent !important;
 }
+
+body.theme-evening .card,
+body.theme-evening .table-card,
+body.theme-evening .toolbar,
+body.theme-evening .form-card,
+body.theme-evening .page-header,
+body.theme-evening .profile-form,
+body.theme-evening .navbar,
+body.theme-evening .header{
+background:#111827 !important;
+color:#E5E7EB !important;
+box-shadow:0 10px 25px rgba(0,0,0,.28) !important;
+}
+
+body.theme-evening h1,
+body.theme-evening h2,
+body.theme-evening h3,
+body.theme-evening h4,
+body.theme-evening p,
+body.theme-evening td,
+body.theme-evening label{
+color:#E5E7EB !important;
+}
+
+body.theme-evening th{
+background:#0F172A !important;
+color:#F9FAFB !important;
+}
+
+body.theme-evening input,
+body.theme-evening select,
+body.theme-evening textarea{
+background:#0F172A !important;
+border-color:#334155 !important;
+color:#F9FAFB !important;
+}
+
+body.theme-evening tbody tr:hover{
+background:#1F2937 !important;
+}
+
+body.theme-evening td{
+border-color:#334155 !important;
+}

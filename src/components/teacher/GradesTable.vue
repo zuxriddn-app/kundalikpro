@@ -1,8 +1,6 @@
 <template>
   <div class="table-card">
-
     <table>
-
       <thead>
         <tr>
           <th>#</th>
@@ -15,123 +13,80 @@
       </thead>
 
       <tbody>
-
         <tr
-          v-for="(item,index) in journal"
-          :key="item.id"
+          v-for="(student,index) in teacherStudents"
+          :key="student.id"
         >
-
           <td>{{ index + 1 }}</td>
-
-          <td>{{ item.student }}</td>
-
-          <td>{{ studentClass(item.student) }}</td>
-
-          <td>{{ item.lesson }}</td>
-
+          <td>{{ student.fullname }}</td>
+          <td>{{ student.class }}</td>
+          <td>{{ auth.user?.subject || "Fan" }}</td>
           <td>
-
             <select
-              v-model.number="item.grade"
+              v-model.number="selectedGrades[student.id]"
               class="grade-select"
             >
-              <option :value="5">⭐⭐⭐⭐⭐ (5)</option>
-              <option :value="4">⭐⭐⭐⭐ (4)</option>
-              <option :value="3">⭐⭐⭐ (3)</option>
-              <option :value="2">⭐⭐ (2)</option>
-              <option :value="1">⭐ (1)</option>
+              <option :value="5">5</option>
+              <option :value="4">4</option>
+              <option :value="3">3</option>
+              <option :value="2">2</option>
+              <option :value="1">1</option>
             </select>
-
           </td>
-
           <td>
-
             <button
               class="save-btn"
-              @click="saveGrades"
+              @click="saveGrade(student)"
             >
-              💾 Saqlash
+              Saqlash
             </button>
-
           </td>
-
         </tr>
 
+        <tr v-if="!teacherStudents.length">
+          <td colspan="6" class="empty">
+            Hali o'quvchi qo'shilmagan
+          </td>
+        </tr>
       </tbody>
-
     </table>
-
   </div>
 </template>
 
 <script setup>
+import { computed, reactive } from "vue";
+import { useAuthStore } from "../../stores/auth";
+import { useGradesStore } from "../../stores/grades";
+import { useStudentsStore } from "../../stores/students";
 
-import { computed } from "vue";
-import { useTeacherStore } from "../../stores/teacher";
-import { onMounted } from "vue";
-onMounted(() => {
+const auth = useAuthStore();
+const gradesStore = useGradesStore();
+const studentsStore = useStudentsStore();
+const selectedGrades = reactive({});
 
-  const data = localStorage.getItem("studentGrades");
+const teacherStudents = computed(() =>
+  studentsStore.students.filter(item => item.teacherId === auth.user?.id)
+);
 
-  if (data) {
+function saveGrade(student) {
+  const grade = selectedGrades[student.id] || 5;
 
-    store.grades = JSON.parse(data);
-
-  }
-
-});
-
-const store = useTeacherStore();
-
-// LocalStoragedan yuklash
-const saved = localStorage.getItem("teacherJournal");
-
-if(saved){
-  store.journal = JSON.parse(saved);
-}
-
-const journal = computed(() => store.journal);
-
-function studentClass(name){
-
-  const student = store.students.find(
-    s => s.fullname === name
-  );
-
-  return student ? student.class : "-";
-
-}
-
-function saveGrades() {
-
-  // Teacher uchun saqlash
-  localStorage.setItem(
-    "teacherJournal",
-    JSON.stringify(store.journal)
-  );
-
-  // Student uchun baholar yaratish
-  const studentGrades = store.journal.map(item => ({
-    id: item.id,
-    subject: item.lesson,
-    grade: item.grade,
-    teacher: store.profile.fullname,
+  gradesStore.add({
+    studentId: student.id,
+    student: student.fullname,
+    class: student.class,
+    subject: auth.user?.subject || "Fan",
+    grade,
+    teacherId: auth.user?.id || null,
+    teacher: auth.user?.name || "O'qituvchi",
     date: new Date().toLocaleDateString("uz-UZ")
-  }));
+  });
 
-  localStorage.setItem(
-    "studentGrades",
-    JSON.stringify(studentGrades)
-  );
-
-  alert("Baholar muvaffaqiyatli saqlandi!");
-
+  alert("Baho saqlandi.");
 }
-
 </script>
 
 <style scoped>
-
 .table-card{
 background:white;
 padding:25px;
@@ -143,7 +98,7 @@ overflow-x:auto;
 table{
 width:100%;
 border-collapse:collapse;
-min-width:900px;
+min-width:760px;
 }
 
 th{
@@ -163,7 +118,7 @@ background:#F8FAFC;
 }
 
 .grade-select{
-width:180px;
+width:120px;
 height:40px;
 border:1px solid #D1D5DB;
 border-radius:8px;
@@ -192,7 +147,10 @@ transition:.2s;
 
 .save-btn:hover{
 background:#1D4ED8;
-transform:translateY(-2px);
 }
 
+.empty{
+text-align:center;
+color:#6B7280;
+}
 </style>

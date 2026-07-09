@@ -49,12 +49,27 @@
   </div>
 </template>
 <script setup>
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
+import { useAuthStore } from "../../stores/auth";
 import { useGradesStore } from "../../stores/grades";
 
+const auth = useAuthStore();
 const gradeStore = useGradesStore();
 
-const grades = computed(() => gradeStore.grades);
+onMounted(() => {
+  gradeStore.fetch();
+});
+
+const grades = computed(() =>
+  gradeStore.grades.filter(item =>
+    String(item.studentId) === String(auth.user?.id) ||
+    (
+      !item.studentId &&
+      item.student === auth.user?.name &&
+      item.class === auth.user?.class
+    )
+  )
+);
 
 function gradeClass(grade){
 

@@ -26,19 +26,41 @@
 
 <script setup>
 import { computed } from "vue";
+import { useAuthStore } from "../../stores/auth";
+import { useGradesStore } from "../../stores/grades";
+import { useSchedulesStore } from "../../stores/schedules";
 import { useStudentStore } from "../../stores/student";
 
 const store = useStudentStore();
+const auth = useAuthStore();
+const gradesStore = useGradesStore();
+const schedulesStore = useSchedulesStore();
 
-const grades = computed(() => store.grades.length);
+const studentGrades = computed(() =>
+  gradesStore.grades.filter(item =>
+    String(item.studentId) === String(auth.user?.id) ||
+    (
+      !item.studentId &&
+      item.student === auth.user?.name &&
+      item.class === auth.user?.class
+    )
+  )
+);
+
+const grades = computed(() => studentGrades.value.length);
 
 const homework = computed(() => store.homework.length);
 
-const schedule = computed(() => store.schedule.length);
+const schedule = computed(() =>
+  schedulesStore.schedules.filter(item =>
+    item.class === auth.user?.class &&
+    item.teacherId === auth.user?.teacherId
+  ).length
+);
 
 const subjects = computed(() => {
   return new Set(
-    store.grades.map(item => item.subject)
+    studentGrades.value.map(item => item.subject)
   ).size;
 });
 </script>

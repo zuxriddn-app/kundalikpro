@@ -44,6 +44,7 @@
 
 import { ref, computed } from "vue";
 import { useHomeworkStore } from "../../stores/homework";
+import { downloadCsv } from "../../utils/exportCsv";
 
 import HomeworkStats from "../../components/homework/HomeworkStats.vue";
 import HomeworkToolbar from "../../components/homework/HomeworkToolbar.vue";
@@ -120,13 +121,22 @@ function filterSubject(value) {
 
 function refresh() {
 
-  location.reload();
+  page.value = 1;
 
 }
 
 function exportHomework() {
 
-  alert("Excel eksport keyingi bosqichda qo'shiladi.");
+  downloadCsv("homework.csv", filteredHomework.value, [
+    { key: "title", label: "Mavzu" },
+    { key: "subject", label: "Fan" },
+    { key: "class", label: "Sinf" },
+    { key: "description", label: "Tavsif" },
+    { key: "deadline", label: "Muddat" },
+    { key: "status", label: "Holat" },
+    { key: "views", label: "Ko'rildi" },
+    { key: "submitted", label: "Topshirildi" },
+  ]);
 
 }
 

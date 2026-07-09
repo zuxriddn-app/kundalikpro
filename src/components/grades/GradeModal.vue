@@ -131,8 +131,10 @@
 import { ref, watch } from "vue";
 import { useGradesStore } from "../../stores/grades";
 import { useAuthStore } from "../../stores/auth";
+import { useStudentsStore } from "../../stores/students";
 
 const auth = useAuthStore();
+const studentsStore = useStudentsStore();
 
 const props = defineProps({
 
@@ -199,47 +201,40 @@ emit("update:modelValue",false);
 }
 
 function save() {
+  form.value.teacher = auth.user?.name || "Administrator";
 
   if (
     !form.value.student ||
     !form.value.class ||
     !form.value.subject ||
-    !form.value.date ||
-    !form.value.teacher
+    !form.value.date
   ) {
     alert("Barcha maydonlarni to'ldiring.");
     return;
   }
-form.value.teacher = auth.user.name;
+
+  const student = studentsStore.students.find(
+    item =>
+      item.fullname === form.value.student &&
+      item.class === form.value.class
+  );
+
+  const gradeData = {
+    ...form.value,
+    studentId: student?.id || form.value.studentId || null,
+    teacherId: auth.user?.role === "teacher" ? auth.user.id : form.value.teacherId || null,
+    teacher: form.value.teacher,
+  };
+
   if (form.value.id) {
 
-    store.update({ ...form.value });
+    store.update(gradeData);
 
   } else {
 
-    store.add({ ...form.value });
+    store.add(gradeData);
 
   }
-
-  // Student uchun ham saqlash
-  let studentGrades =
-    JSON.parse(localStorage.getItem("studentGrades")) || [];
-
-  const gradeData = {
-    id: Date.now(),
-    student: form.value.student,
-    subject: form.value.subject,
-    grade: form.value.grade,
-    teacher: form.value.teacher,
-    date: form.value.date
-  };
-
-  studentGrades.push(gradeData);
-
-  localStorage.setItem(
-    "studentGrades",
-    JSON.stringify(studentGrades)
-  );
 
   alert("Baho saqlandi.");
 

@@ -15,29 +15,6 @@ import ProfileCard from "../../components/profile/ProfileCard.vue";
 import ProfileForm from "../../components/profile/ProfileForm.vue"
 import PasswordModal from "../../components/profile/PasswordModal.vue"
 
-const profile = ref({
-
-fullName:"Admin User",
-
-email:"admin@kundalik.uz",
-
-phone:"+998901234567",
-
-role:"Administrator"
-
-});
-function saveProfile() {
-
-  alert("Profil muvaffaqiyatli saqlandi.");
-
-}
-
-function changePassword() {
-
-  alert("Parolni o'zgartirish funksiyasi keyingi bosqichda qo'shiladi.");
-
-}
-
 </script>
 
 <style scoped>

@@ -109,16 +109,23 @@
 
 <script setup>
 
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { useStudentStore } from "../../stores/student";
 import { useAuthStore } from "../../stores/auth";
 import { useStudentsStore } from "../../stores/students";
+import { useGradesStore } from "../../stores/grades";
 
 import DashboardStats from "../../components/student/DashboardStats.vue";
 
 const store = useStudentStore();
 const auth = useAuthStore();
 const studentsStore = useStudentsStore();
+const gradesStore = useGradesStore();
+
+onMounted(() => {
+  gradesStore.fetch();
+  studentsStore.fetch();
+});
 
 const currentStudent = computed(() =>
   studentsStore.students.find(item => item.id === auth.user?.id)
@@ -133,7 +140,14 @@ const classmates = computed(() =>
 );
 
 const latestGrades = computed(() =>
-  store.grades.slice(0, 5)
+  gradesStore.grades.filter(item =>
+    String(item.studentId) === String(auth.user?.id) ||
+    (
+      !item.studentId &&
+      item.student === auth.user?.name &&
+      item.class === auth.user?.class
+    )
+  ).slice(0, 5)
 );
 
 const latestHomework = computed(() =>

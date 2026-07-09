@@ -1,4 +1,10 @@
 import { defineStore } from "pinia";
+import {
+  getClasses,
+  createClass,
+  updateClass,
+  deleteClass
+} from "../api/classes.api";
 
 const defaultClasses = [
   {
@@ -33,13 +39,18 @@ const defaultClasses = [
   }
 ];
 
-function loadClasses(){
-  const saved = JSON.parse(localStorage.getItem("classes")) || defaultClasses;
-
-  return saved.map(item => ({
+function normalizeClass(item) {
+  return {
     ...item,
-    teacherId: item.teacherId || null,
-  }));
+    id: Number(item.id) || item.id,
+    teacherId: item.teacherId ? Number(item.teacherId) || item.teacherId : null,
+    students: Number(item.students) || 0,
+  };
+}
+
+function loadClasses() {
+  const saved = JSON.parse(localStorage.getItem("classes")) || defaultClasses;
+  return saved.map(normalizeClass);
 }
 
 export const useClassesStore = defineStore("classes", {
@@ -48,51 +59,66 @@ export const useClassesStore = defineStore("classes", {
   }),
 
   actions: {
-
-    save(){
-      localStorage.setItem(
-        "classes",
-        JSON.stringify(this.classes)
-      );
+    save() {
+      localStorage.setItem("classes", JSON.stringify(this.classes));
     },
 
-    add(data){
+    async fetch() {
+      try {
+        const response = await getClasses();
+        this.classes = response.data.map(normalizeClass);
+        this.save();
+      } catch (error) {
+        console.error("Sinflarni yuklashda xatolik:", error);
+      }
+    },
 
-      data.id = Date.now();
+    async add(data) {
+      const payload = normalizeClass({
+        ...data,
+        id: data.id || Date.now(),
+      });
 
-      this.classes.unshift(data);
+      this.classes.unshift(payload);
       this.save();
 
+      try {
+        const response = await createClass(payload);
+        this.classes = this.classes.map(item =>
+          item.id === payload.id ? normalizeClass(response.data) : item
+        );
+        this.save();
+      } catch (error) {
+        console.error("Sinfni saqlashda xatolik:", error);
+      }
     },
 
-    update(data){
+    async update(data) {
+      const index = this.classes.findIndex(item => item.id === data.id);
 
-      const index = this.classes.findIndex(
-
-        c => c.id === data.id
-
-      );
-
-      if(index !== -1){
-
-        this.classes[index] = data;
+      if (index !== -1) {
+        this.classes[index] = normalizeClass(data);
         this.save();
 
+        try {
+          const response = await updateClass(data.id, this.classes[index]);
+          this.classes[index] = normalizeClass(response.data);
+          this.save();
+        } catch (error) {
+          console.error("Sinfni yangilashda xatolik:", error);
+        }
       }
-
     },
 
-    remove(id){
-
-      this.classes = this.classes.filter(
-
-        c => c.id !== id
-
-      );
+    async remove(id) {
+      this.classes = this.classes.filter(item => item.id !== id);
       this.save();
 
+      try {
+        await deleteClass(id);
+      } catch (error) {
+        console.error("Sinfni o'chirishda xatolik:", error);
+      }
     }
-
   }
-
 });

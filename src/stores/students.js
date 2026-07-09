@@ -1,4 +1,10 @@
 import { defineStore } from "pinia";
+import {
+  getStudents,
+  createStudent,
+  updateStudent,
+  deleteStudent
+} from "../api/students.api";
 
 const defaultStudents = [
   {
@@ -21,62 +27,86 @@ const defaultStudents = [
   },
 ];
 
-function loadStudents(){
-  const saved = JSON.parse(localStorage.getItem("students")) || defaultStudents;
-
-  return saved.map(item => ({
+function normalizeStudent(item) {
+  return {
     ...item,
+    id: Number(item.id) || item.id,
+    teacherId: item.teacherId ? Number(item.teacherId) || item.teacherId : null,
     accessCode: item.accessCode || `S-${item.id}`,
-    teacherId: item.teacherId || null,
-  }));
+  };
+}
+
+function loadStudents() {
+  const saved = JSON.parse(localStorage.getItem("students")) || defaultStudents;
+  return saved.map(normalizeStudent);
 }
 
 export const useStudentsStore = defineStore("students", {
-
   state: () => ({
     students: loadStudents(),
   }),
 
   actions: {
-
     save() {
-      localStorage.setItem(
-        "students",
-        JSON.stringify(this.students)
-      );
+      localStorage.setItem("students", JSON.stringify(this.students));
     },
 
-    add(student) {
-      student.id = Date.now();
-      student.accessCode = student.accessCode || `S-${student.id}`;
-      this.students.push(student);
+    async fetch() {
+      try {
+        const response = await getStudents();
+        this.students = response.data.map(normalizeStudent);
+        this.save();
+      } catch (error) {
+        console.error("O'quvchilarni yuklashda xatolik:", error);
+      }
+    },
+
+    async add(student) {
+      const payload = normalizeStudent({
+        ...student,
+        id: student.id || Date.now(),
+      });
+
+      this.students.push(payload);
       this.save();
+
+      try {
+        const response = await createStudent(payload);
+        this.students = this.students.map(item =>
+          item.id === payload.id ? normalizeStudent(response.data) : item
+        );
+        this.save();
+      } catch (error) {
+        console.error("O'quvchini saqlashda xatolik:", error);
+      }
     },
 
-    update(student) {
-
-      const index = this.students.findIndex(
-        s => s.id === student.id
-      );
+    async update(student) {
+      const index = this.students.findIndex(item => item.id === student.id);
 
       if (index !== -1) {
-        this.students[index] = student;
+        this.students[index] = normalizeStudent(student);
         this.save();
-      }
 
+        try {
+          const response = await updateStudent(student.id, this.students[index]);
+          this.students[index] = normalizeStudent(response.data);
+          this.save();
+        } catch (error) {
+          console.error("O'quvchini yangilashda xatolik:", error);
+        }
+      }
     },
 
-    remove(id) {
-
-      this.students =
-        this.students.filter(
-          s => s.id !== id
-        );
-
+    async remove(id) {
+      this.students = this.students.filter(item => item.id !== id);
       this.save();
 
+      try {
+        await deleteStudent(id);
+      } catch (error) {
+        console.error("O'quvchini o'chirishda xatolik:", error);
+      }
     }
-
   }
-
 });

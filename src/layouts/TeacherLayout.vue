@@ -14,6 +14,29 @@
       <RouterLink to="/teacher/schedule">Jadval</RouterLink>
       <RouterLink to="/teacher/profile">Profil</RouterLink>
 
+      <div class="panel-actions">
+        <button
+          class="action"
+          @click="refresh"
+        >
+          Yangilash
+        </button>
+
+        <button
+          class="action"
+          @click="toggleTheme"
+        >
+          {{ isEvening ? "Kunduzgi rejim" : "Tungi rejim" }}
+        </button>
+      </div>
+
+      <button
+        class="logout"
+        @click="logout"
+      >
+        Chiqish
+      </button>
+
     </aside>
 
     <main class="content">
@@ -22,6 +45,31 @@
 
   </div>
 </template>
+
+<script setup>
+import { computed } from "vue";
+import { useAuthStore } from "../stores/auth";
+import { useSettingsStore } from "../stores/settings";
+import { refreshAppData } from "../utils/refreshData";
+
+const auth = useAuthStore();
+const settingsStore = useSettingsStore();
+const isEvening = computed(() => settingsStore.settings.theme === "evening");
+
+function logout() {
+  auth.logout();
+}
+
+function refresh() {
+  refreshAppData();
+}
+
+function toggleTheme() {
+  settingsStore.update({
+    theme: isEvening.value ? "morning" : "evening"
+  });
+}
+</script>
 
 <style scoped>
 .layout {
@@ -48,6 +96,33 @@
 
 .sidebar a.router-link-active {
   background: #22c55e;
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.action {
+  border: none;
+  background: #334155;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.logout {
+  border: none;
+  background: #ef4444;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
 }
 
 .content {

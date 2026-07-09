@@ -40,6 +40,7 @@
 <script setup>
 import { ref, computed } from "vue";
 import { useTeachersStore } from "../../stores/teachers";
+import { downloadCsv } from "../../utils/exportCsv";
 
 import TeacherStats from "../../components/teachers/TeacherStats.vue";
 import TeacherToolbar from "../../components/teachers/TeacherToolbar.vue";
@@ -101,13 +102,21 @@ function filterSubject(subject){
 
 function refreshPage(){
 
-  location.reload();
+  store.fetch();
 
 }
 
 function exportTeachers(){
 
-  alert("Export keyingi bosqichda qo'shiladi.");
+  downloadCsv("teachers.csv", filteredTeachers.value, [
+    { key: "fullname", label: "F.I.O" },
+    { key: "subject", label: "Fan" },
+    { key: "phone", label: "Telefon" },
+    { key: "email", label: "Email" },
+    { key: "accessCode", label: "Kirish kodi" },
+    { key: "experience", label: "Tajriba" },
+    { key: "status", label: "Holat" },
+  ]);
 
 }
 

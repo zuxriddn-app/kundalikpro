@@ -124,4 +124,25 @@ const router = createRouter({
   routes,
 });
 
+router.beforeEach((to) => {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (to.path === "/login") return true;
+  if (!user) return "/login";
+
+  if (to.path.startsWith("/admin") && user.role !== "admin") {
+    return `/${user.role}/dashboard`;
+  }
+
+  if (to.path.startsWith("/teacher") && user.role !== "teacher") {
+    return `/${user.role}/dashboard`;
+  }
+
+  if (to.path.startsWith("/student") && user.role !== "student") {
+    return `/${user.role}/dashboard`;
+  }
+
+  return true;
+});
+
 export default router;
